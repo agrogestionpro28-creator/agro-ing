@@ -9,11 +9,39 @@ type Campana = { id: string; nombre: string };
 type Lote = {
   id: string; nombre: string; hectareas: number;
   cultivo: string | null; cultivo_2: string | null;
-  variedad: string | null; fecha_siembra: string | null;
+  variedad: string | null; variedad_2: string | null;
+  fecha_siembra: string | null; fecha_siembra_2: string | null;
   fecha_cosecha: string | null; notas: string | null;
 };
 
-const CULTIVOS_FILTRO = ['Todos','Soja','Maíz','Trigo','Girasol','Sorgo','Cebada'];
+const CULTIVOS_FILTRO = ['Todos','Soja','Soja 2°','Maíz','Trigo','Girasol','Sorgo','Cebada'];
+
+const CULTIVOS_CON_SEGUNDA = ['Trigo', 'Cebada'];
+
+function cultivo2Display(l: Lote): string | null {
+  if (!l.cultivo_2) return null;
+  if (l.cultivo_2 === 'Soja 2°') return 'Soja 2°';
+  if (l.cultivo_2 === 'Soja' && CULTIVOS_CON_SEGUNDA.includes(l.cultivo ?? '')) return 'Soja 2°';
+  return l.cultivo_2;
+}
+
+function cultivoLabel(l: Lote): string {
+  const c2 = cultivo2Display(l);
+  if (c2) return `${l.cultivo} / ${c2}`;
+  return l.cultivo ?? '';
+}
+
+function variedadLabel(l: Lote): string {
+  const c2 = cultivo2Display(l);
+  if (c2) return l.variedad_2 ?? l.variedad ?? '';
+  return l.variedad ?? '';
+}
+
+function fechaSiembraLabel(l: Lote): string | null {
+  const c2 = cultivo2Display(l);
+  if (c2) return l.fecha_siembra_2 ?? l.fecha_siembra ?? null;
+  return l.fecha_siembra ?? null;
+}
 
 function fmtFecha(iso: string | null): string {
   if (!iso) return '';
@@ -49,7 +77,7 @@ export function RecorridaClient({ productores, campanas }: { productores: Produc
       const prod = productores.find(p => p.id === pid);
       if (!prod) continue;
 
-      let query = sb.from('lotes').select('*')
+      let query = sb.from('lotes').select('id,nombre,hectareas,cultivo,cultivo_2,variedad,variedad_2,fecha_siembra,fecha_siembra_2,fecha_cosecha,notas')
         .eq('productor_id', pid)
         .eq('campana_id', campanaId)
         .order('nombre');
@@ -61,7 +89,11 @@ export function RecorridaClient({ productores, campanas }: { productores: Produc
 
       // Filtro cultivo
       if (filtroCultivo !== 'Todos') {
-        filtrados = filtrados.filter(l => l.cultivo === filtroCultivo || l.cultivo_2 === filtroCultivo);
+        if (filtroCultivo === 'Soja 2°') {
+          filtrados = filtrados.filter(l => cultivo2Display(l) === 'Soja 2°');
+        } else {
+          filtrados = filtrados.filter(l => l.cultivo === filtroCultivo || l.cultivo_2 === filtroCultivo);
+        }
       }
 
       // Solo activos (sin fecha cosecha)
@@ -102,13 +134,12 @@ export function RecorridaClient({ productores, campanas }: { productores: Produc
 
       // Lote rows
       for (const l of grupo.lotes) {
-        const cultivo = [l.cultivo, l.cultivo_2].filter(Boolean).join(' / ');
         rows.push([
           l.nombre,
           l.hectareas,
-          cultivo,
-          l.variedad ?? '',
-          fmtFecha(l.fecha_siembra),
+          cultivoLabel(l),
+          variedadLabel(l),
+          fmtFecha(fechaSiembraLabel(l)),
           l.notas ?? '',
         ]);
       }
@@ -273,9 +304,9 @@ export function RecorridaClient({ productores, campanas }: { productores: Produc
                     <tr key={l.id} className="border-b border-base-5 last:border-0 hover:bg-base-4">
                       <td className="px-4 py-2 font-semibold text-hi">{l.nombre}</td>
                       <td className="px-3 py-2 text-right text-ochre font-bold">{l.hectareas}</td>
-                      <td className="px-3 py-2 text-mid text-xs">{[l.cultivo, l.cultivo_2].filter(Boolean).join(' / ')}</td>
-                      <td className="px-3 py-2 text-lo text-xs">{l.variedad ?? '—'}</td>
-                      <td className="px-3 py-2 text-lo text-xs">{fmtFecha(l.fecha_siembra) || '—'}</td>
+                      <td className="px-3 py-2 text-mid text-xs">{cultivoLabel(l)}</td>
+                      <td className="px-3 py-2 text-lo text-xs">{variedadLabel(l) || '—'}</td>
+                      <td className="px-3 py-2 text-lo text-xs">{fmtFecha(fechaSiembraLabel(l)) || '—'}</td>
                       <td className="px-3 py-2 text-lo text-xs italic">{l.notas ?? ''}</td>
                     </tr>
                   ))}
