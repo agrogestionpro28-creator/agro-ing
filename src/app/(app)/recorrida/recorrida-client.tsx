@@ -25,9 +25,9 @@ function cultivo2Display(l: Lote): string | null {
   return l.cultivo_2;
 }
 
-function cultivoLabel(l: Lote): string {
+function cultivoLabel(l: Lote, soloSegunda = false): string {
   const c2 = cultivo2Display(l);
-  if (c2) return `${l.cultivo} / ${c2}`;
+  if (c2) return soloSegunda ? c2 : `${l.cultivo} / ${c2}`;
   return l.cultivo ?? '';
 }
 
@@ -137,7 +137,7 @@ export function RecorridaClient({ productores, campanas }: { productores: Produc
         rows.push([
           l.nombre,
           l.hectareas,
-          cultivoLabel(l),
+          cultivoLabel(l, filtroCultivo === 'Soja 2°'),
           variedadLabel(l),
           fmtFecha(fechaSiembraLabel(l)),
           l.notas ?? '',
@@ -304,7 +304,7 @@ export function RecorridaClient({ productores, campanas }: { productores: Produc
                     <tr key={l.id} className="border-b border-base-5 last:border-0 hover:bg-base-4">
                       <td className="px-4 py-2 font-semibold text-hi">{l.nombre}</td>
                       <td className="px-3 py-2 text-right text-ochre font-bold">{l.hectareas}</td>
-                      <td className="px-3 py-2 text-mid text-xs">{cultivoLabel(l)}</td>
+                      <td className="px-3 py-2 text-mid text-xs">{cultivoLabel(l, filtroCultivo === 'Soja 2°')}</td>
                       <td className="px-3 py-2 text-lo text-xs">{variedadLabel(l) || '—'}</td>
                       <td className="px-3 py-2 text-lo text-xs">{fmtFecha(fechaSiembraLabel(l)) || '—'}</td>
                       <td className="px-3 py-2 text-lo text-xs italic">{l.notas ?? ''}</td>
