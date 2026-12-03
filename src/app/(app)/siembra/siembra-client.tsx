@@ -202,14 +202,22 @@ export function SiembraClient({ productores, campanas }: {
     setGuardandoTodo(false)
   }
 
+  // Cultivo activo: si tiene 2° siembra, ese es el cultivo que importa ahora
+  function cultivoActivo(f: FilaLote): string {
+    if (!f.cultivo_2) return f.cultivo
+    if (f.cultivo_2 === 'Soja 2°') return 'Soja 2°'
+    if (f.cultivo_2 === 'Soja' && ['Trigo','Cebada'].includes(f.cultivo)) return 'Soja 2°'
+    return f.cultivo_2
+  }
+
   const cultivosUnicos = useMemo(
-    () => [...new Set(filas.map(f => f.cultivo).filter(Boolean))].sort(),
+    () => [...new Set(filas.map(f => cultivoActivo(f)).filter(Boolean))].sort(),
     [filas]
   )
 
   const filasFiltradas = useMemo(() => {
     let fs = filas
-    if (cultivoFiltro !== 'todos') fs = fs.filter(f => f.cultivo === cultivoFiltro)
+    if (cultivoFiltro !== 'todos') fs = fs.filter(f => cultivoActivo(f) === cultivoFiltro)
     return fs
   }, [filas, cultivoFiltro])
 
