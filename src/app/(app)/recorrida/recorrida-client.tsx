@@ -25,21 +25,20 @@ function cultivo2Display(l: Lote): string | null {
   return l.cultivo_2;
 }
 
-function cultivoLabel(l: Lote, soloSegunda = false): string {
-  const c2 = cultivo2Display(l);
-  if (c2) return soloSegunda ? c2 : `${l.cultivo} / ${c2}`;
-  return l.cultivo ?? '';
+// Si el lote tiene segunda siembra, el cultivo activo ES el cultivo_2 (el Trigo ya fue)
+function cultivoActivo(l: Lote): string {
+  return cultivo2Display(l) ?? l.cultivo ?? '';
 }
 
 function variedadLabel(l: Lote): string {
   const c2 = cultivo2Display(l);
-  if (c2) return l.variedad_2 ?? l.variedad ?? '';
+  if (c2) return l.variedad_2 ?? '';
   return l.variedad ?? '';
 }
 
 function fechaSiembraLabel(l: Lote): string | null {
   const c2 = cultivo2Display(l);
-  if (c2) return l.fecha_siembra_2 ?? l.fecha_siembra ?? null;
+  if (c2) return l.fecha_siembra_2 ?? null;
   return l.fecha_siembra ?? null;
 }
 
@@ -87,13 +86,9 @@ export function RecorridaClient({ productores, campanas }: { productores: Produc
 
       let filtrados = lotes as Lote[];
 
-      // Filtro cultivo
+      // Filtro por cultivo activo (si tiene segunda siembra, el activo es el cultivo_2)
       if (filtroCultivo !== 'Todos') {
-        if (filtroCultivo === 'Soja 2°') {
-          filtrados = filtrados.filter(l => cultivo2Display(l) === 'Soja 2°');
-        } else {
-          filtrados = filtrados.filter(l => l.cultivo === filtroCultivo || l.cultivo_2 === filtroCultivo);
-        }
+        filtrados = filtrados.filter(l => cultivoActivo(l) === filtroCultivo);
       }
 
       // Solo activos (sin fecha cosecha)
@@ -137,7 +132,7 @@ export function RecorridaClient({ productores, campanas }: { productores: Produc
         rows.push([
           l.nombre,
           l.hectareas,
-          cultivoLabel(l, filtroCultivo === 'Soja 2°'),
+          cultivoActivo(l),
           variedadLabel(l),
           fmtFecha(fechaSiembraLabel(l)),
           l.notas ?? '',
@@ -304,7 +299,7 @@ export function RecorridaClient({ productores, campanas }: { productores: Produc
                     <tr key={l.id} className="border-b border-base-5 last:border-0 hover:bg-base-4">
                       <td className="px-4 py-2 font-semibold text-hi">{l.nombre}</td>
                       <td className="px-3 py-2 text-right text-ochre font-bold">{l.hectareas}</td>
-                      <td className="px-3 py-2 text-mid text-xs">{cultivoLabel(l, filtroCultivo === 'Soja 2°')}</td>
+                      <td className="px-3 py-2 text-mid text-xs">{cultivoActivo(l)}</td>
                       <td className="px-3 py-2 text-lo text-xs">{variedadLabel(l) || '—'}</td>
                       <td className="px-3 py-2 text-lo text-xs">{fmtFecha(fechaSiembraLabel(l)) || '—'}</td>
                       <td className="px-3 py-2 text-lo text-xs italic">{l.notas ?? ''}</td>
