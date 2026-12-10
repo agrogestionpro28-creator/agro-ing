@@ -221,9 +221,15 @@ export function SiembraClient({ productores, campanas }: {
     return fs
   }, [filas, cultivoFiltro])
 
+  const modoSegunda = cultivoFiltro === 'Soja 2°'
+
   const haysucios  = filas.some(f => f.sucio)
-  const completos  = filasFiltradas.filter(f => f.fecha_siembra && f.variedad).length
-  const pendientes = filasFiltradas.filter(f => !f.fecha_siembra).length
+  const completos  = modoSegunda
+    ? filasFiltradas.filter(f => f.fecha_siembra_2 && f.variedad_2).length
+    : filasFiltradas.filter(f => f.fecha_siembra && f.variedad).length
+  const pendientes = modoSegunda
+    ? filasFiltradas.filter(f => !f.fecha_siembra_2).length
+    : filasFiltradas.filter(f => !f.fecha_siembra).length
   const totalHa    = filasFiltradas.reduce((s, f) => s + f.hectareas, 0)
 
   // Para vista "todos": agrupar por productor para sección visual
@@ -340,7 +346,7 @@ export function SiembraClient({ productores, campanas }: {
 
       {/* TABLA — un productor */}
       {!cargando && productorId !== TODOS && filasFiltradas.length > 0 && (
-        <TablaEditable filas={filasFiltradas} mostrarProductor={false} onSetFila={setFila} onGuardar={guardarFila} panelSegunda={panelSegunda} setPanelSegunda={setPanelSegunda} />
+        <TablaEditable filas={filasFiltradas} mostrarProductor={false} onSetFila={setFila} onGuardar={guardarFila} panelSegunda={panelSegunda} setPanelSegunda={setPanelSegunda} modoSegunda={modoSegunda} />
       )}
 
       {/* TABLA — todos los productores (agrupada) */}
@@ -357,12 +363,12 @@ export function SiembraClient({ productores, campanas }: {
                 </span>
                 <span className="text-xs font-black px-2 py-0.5 rounded-full" style={{
                   background: grupo.filas.filter(f => f.fecha_siembra && f.variedad).length === grupo.filas.length ? '#f0fdf4' : '#fff7ed',
-                  color: grupo.filas.filter(f => f.fecha_siembra && f.variedad).length === grupo.filas.length ? '#15803d' : '#b45309',
+                  color: grupo.filas.filter(f => modoSegunda ? (f.fecha_siembra_2 && f.variedad_2) : (f.fecha_siembra && f.variedad)).length === grupo.filas.length ? '#15803d' : '#b45309',
                 }}>
-                  {grupo.filas.filter(f => f.fecha_siembra && f.variedad).length}/{grupo.filas.length} completos
+                  {grupo.filas.filter(f => modoSegunda ? (f.fecha_siembra_2 && f.variedad_2) : (f.fecha_siembra && f.variedad)).length}/{grupo.filas.length} completos
                 </span>
               </div>
-              <TablaEditable filas={grupo.filas} mostrarProductor={false} onSetFila={setFila} onGuardar={guardarFila} panelSegunda={panelSegunda} setPanelSegunda={setPanelSegunda} />
+              <TablaEditable filas={grupo.filas} mostrarProductor={false} onSetFila={setFila} onGuardar={guardarFila} panelSegunda={panelSegunda} setPanelSegunda={setPanelSegunda} modoSegunda={modoSegunda} />
             </div>
           ))}
         </div>
@@ -385,7 +391,7 @@ const CULTIVOS_CON_SEGUNDA = ['Trigo', 'Cebada']
 
 // ── Tabla editable reutilizable ───────────────────────────
 function TablaEditable({
-  filas, mostrarProductor, onSetFila, onGuardar, panelSegunda, setPanelSegunda
+  filas, mostrarProductor, onSetFila, onGuardar, panelSegunda, setPanelSegunda, modoSegunda
 }: {
   filas: FilaLote[]
   mostrarProductor: boolean
@@ -393,6 +399,7 @@ function TablaEditable({
   onGuardar: (loteId: string) => void
   panelSegunda: string | null
   setPanelSegunda: (id: string | null) => void
+  modoSegunda?: boolean
 }) {
   const colSpan = mostrarProductor ? 7 : 6
 
@@ -415,7 +422,9 @@ function TablaEditable({
         <tbody>
           {filas.map((fila) => {
             const cs = cultStyle(fila.cultivo)
-            const tieneData = fila.fecha_siembra || fila.variedad
+            const tieneData = modoSegunda
+              ? (fila.fecha_siembra_2 || fila.variedad_2)
+              : (fila.fecha_siembra || fila.variedad)
             const puedeSegunda = CULTIVOS_CON_SEGUNDA.some(c => fila.cultivo?.startsWith(c))
             const tieneSegunda = !!fila.cultivo_2
             const panelAbierto = panelSegunda === fila.lote_id
@@ -465,8 +474,11 @@ function TablaEditable({
                   <td className="py-1.5 px-2">
                     <input
                       type="date"
-                      value={fila.fecha_siembra}
-                      onChange={e => onSetFila(fila.lote_id, { fecha_siembra: e.target.value })}
+                      value={modoSegunda ? fila.fecha_siembra_2 : fila.fecha_siembra}
+                      onChange={e => onSetFila(fila.lote_id, modoSegunda
+                        ? { fecha_siembra_2: e.target.value }
+                        : { fecha_siembra: e.target.value }
+                      )}
                       className="field py-1.5 text-xs"
                       style={{ minWidth: '128px' }}
                     />
@@ -476,8 +488,11 @@ function TablaEditable({
                   <td className="py-1.5 px-2">
                     <input
                       type="text"
-                      value={fila.variedad}
-                      onChange={e => onSetFila(fila.lote_id, { variedad: e.target.value })}
+                      value={modoSegunda ? fila.variedad_2 : fila.variedad}
+                      onChange={e => onSetFila(fila.lote_id, modoSegunda
+                        ? { variedad_2: e.target.value }
+                        : { variedad: e.target.value }
+                      )}
                       placeholder="Ej: DM 4670, NK Iudex..."
                       className="field py-1.5 text-xs"
                     />
