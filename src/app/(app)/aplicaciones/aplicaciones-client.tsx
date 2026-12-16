@@ -170,7 +170,7 @@ export function AplicacionesClient({ productores, campanas }: {
       </div>
 
       {/* Filtros */}
-      <div className="bg-[#111] border border-base-4 rounded-xl p-3 flex flex-wrap gap-3 items-end">
+      <div className="bg-white border border-slate-200 shadow-sm rounded-xl p-3 flex flex-wrap gap-3 items-end">
         <div className="filter-group">
           <label className="filter-label">Campaña</label>
           <select value={campanaId} onChange={e => setCampanaId(e.target.value)} className="field py-1.5 text-sm min-w-[130px]">
@@ -318,11 +318,11 @@ export function AplicacionesClient({ productores, campanas }: {
                         const cc = cultColor(lote.cultivo)
                         const appsTotal = appsLote(lote.id)
                         const sinApl = appsTotal.length === 0
-                        const rowBg = li % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)'
+                        const rowBg = li % 2 === 0 ? 'transparent' : 'rgba(15,23,42,0.025)'
                         return (
                           <tr key={lote.id} style={{ background: rowBg }} className="hover:bg-base-3/30 transition-colors">
                             {/* Lote sticky */}
-                            <td className="py-2 px-3 sticky left-0 z-10" style={{ background: li % 2 === 0 ? '#0d0d0d' : '#0f0f0f' }}>
+                            <td className="py-2 px-3 sticky left-0 z-10" style={{ background: li % 2 === 0 ? '#ffffff' : '#f8fafc' }}>
                               <div className="flex items-center gap-2">
                                 <span
                                   className="text-[9px] font-black px-1.5 py-0.5 rounded shrink-0"
