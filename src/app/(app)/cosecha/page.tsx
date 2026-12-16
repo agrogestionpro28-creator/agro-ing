@@ -35,7 +35,7 @@ export default async function CosechaPage() {
     <CosechaClient
       productores={productores}
       campanas={campanasRaw ?? []}
-      lotes={lotesRaw ?? []}
+      lotes={[...(lotesRaw ?? [])].sort((a: any, b: any) => (a.nombre ?? '').localeCompare(b.nombre ?? '', 'es', { numeric: true, sensitivity: 'base' }))}
       cosechas={cosechasRaw ?? []}
       userId={user.id}
     />

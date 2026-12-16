@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useCampana } from '@/components/layout/app-shell';
-import { cn, fmtFecha } from '@/lib/utils';
+import { cn, fmtFecha, ordenarPorNombre } from '@/lib/utils';
 import {
   PARAMS, UMBRAL, interpretar, limitantes, recomendar, cultivoCalc, fmt, fmtValor,
   type AnalisisSuelo, type Estado, type ParamKey, type Recomendacion, type FertAplicado,
@@ -50,7 +50,8 @@ export function AnalisisClient({ productores, ingeniero, userId }: { productores
         .select('id, nombre, hectareas, cultivo, fecha_siembra')
         .eq('productor_id', productorId).eq('campana_id', campanaId).order('nombre');
       if (e1) { if (!cancel) { setError(e1.message); setLoading(false); } return; }
-      const ids = (ls ?? []).map((l: Lote) => l.id);
+      const lsOrd = ordenarPorNombre(ls);
+      const ids = lsOrd.map((l: Lote) => l.id);
       let an: AnalisisSuelo[] = [];
       if (ids.length) {
         const { data, error: e2 } = await sb.from('analisis_suelo').select('*')
@@ -58,7 +59,7 @@ export function AnalisisClient({ productores, ingeniero, userId }: { productores
         if (e2) { if (!cancel) { setError(e2.message); setLoading(false); } return; }
         an = data ?? [];
       }
-      if (!cancel) { setLotes(ls ?? []); setAnalisis(an); setLoading(false); }
+      if (!cancel) { setLotes(lsOrd); setAnalisis(an); setLoading(false); }
     })();
     return () => { cancel = true; };
   }, [productorId, campanaId, reload]);

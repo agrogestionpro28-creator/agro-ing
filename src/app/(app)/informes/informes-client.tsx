@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useCampana } from '@/components/layout/app-shell'
+import { ordenarPorNombre } from '@/lib/utils'
 
 type Productor = { id: string; razon_social: string }
 type Campana = { id: string; nombre: string }
@@ -145,7 +146,7 @@ export function InformesClient({
         .eq('productor_id', productorId)
         .eq('campana_id', campanaId)
         .order('nombre')
-      const ls: Lote[] = data ?? []
+      const ls: Lote[] = ordenarPorNombre(data)
       setLotes(ls)
       setFilas(prev => {
         const next = { ...prev }

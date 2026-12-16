@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useCampana } from '@/components/layout/app-shell'
+import { ordenarPorNombre } from '@/lib/utils'
 
 type Productor = { id: string; razon_social: string }
 type Campana   = { id: string; nombre: string }
@@ -120,7 +121,7 @@ export function SiembraClient({ productores, campanas }: {
       const prodMap: Record<string, string> = {}
       productores.forEach(p => { prodMap[p.id] = p.razon_social })
 
-      setFilas(lotes.map((l: any) => ({
+      setFilas(ordenarPorNombre(lotes).map((l: any) => ({
         lote_id: l.id,
         productor_id: l.productor_id,
         productor_nombre: prodMap[l.productor_id] ?? '—',

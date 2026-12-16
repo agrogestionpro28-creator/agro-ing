@@ -30,3 +30,9 @@ export function fmtFecha(iso: string | null | undefined): string {
   if (!y || !m || !d) return iso;
   return `${d}/${m}/${y}`;
 }
+
+// Orden natural por nombre (1, 2, 3, 10, 11 en vez de 1, 10, 11, 2)
+export function ordenarPorNombre<T extends { nombre?: string | null }>(arr: T[] | null | undefined): T[] {
+  return [...(arr ?? [])].sort((a, b) =>
+    (a.nombre ?? '').localeCompare(b.nombre ?? '', 'es', { numeric: true, sensitivity: 'base' }));
+}

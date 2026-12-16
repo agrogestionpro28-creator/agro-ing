@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { cn, fmtFecha } from '@/lib/utils';
+import { ordenarPorNombre } from '@/lib/utils'
 
 type Productor = { id: string; razon_social: string };
 type Alerta = {
@@ -92,7 +93,7 @@ export function BitacoraClient({ productores, alertas: alertasInit, malezas: mal
   async function fetchLotes() {
     const { data } = await (createClient() as any).from('lotes')
       .select('id,nombre,productor_id').order('nombre');
-    setLotes(data ?? []);
+    setLotes(ordenarPorNombre(data));
   }
 
   async function fetchData() {

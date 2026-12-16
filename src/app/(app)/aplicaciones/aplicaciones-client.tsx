@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useCampana } from '@/components/layout/app-shell'
+import { ordenarPorNombre } from '@/lib/utils'
 
 type Productor = { id: string; razon_social: string }
 type Campana   = { id: string; nombre: string }
@@ -93,7 +94,7 @@ export function AplicacionesClient({ productores, campanas }: {
         .eq('campana_id', campanaId)
         .order('nombre')
 
-      const todosLotes: Lote[] = (lotesData ?? []).map((l: any) => ({
+      const todosLotes: Lote[] = ordenarPorNombre(lotesData).map((l: any) => ({
         id: l.id,
         nombre: l.nombre,
         hectareas: l.hectareas ?? 0,

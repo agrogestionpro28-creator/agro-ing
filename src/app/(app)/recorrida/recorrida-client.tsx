@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import * as XLSX from 'xlsx';
 import { createClient } from '@/lib/supabase/client';
-import { cn } from '@/lib/utils';
+import { cn, ordenarPorNombre } from '@/lib/utils';
 
 type Productor = { id: string; razon_social: string };
 type Campana = { id: string; nombre: string };
@@ -84,7 +84,7 @@ export function RecorridaClient({ productores, campanas }: { productores: Produc
       const { data: lotes } = await query;
       if (!lotes?.length) continue;
 
-      let filtrados = lotes as Lote[];
+      let filtrados = ordenarPorNombre(lotes) as Lote[];
 
       // Filtro por cultivo activo (si tiene segunda siembra, el activo es el cultivo_2)
       if (filtroCultivo !== 'Todos') {
