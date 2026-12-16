@@ -50,7 +50,7 @@ export function AnalisisClient({ productores, ingeniero, userId }: { productores
         .select('id, nombre, hectareas, cultivo, fecha_siembra')
         .eq('productor_id', productorId).eq('campana_id', campanaId).order('nombre');
       if (e1) { if (!cancel) { setError(e1.message); setLoading(false); } return; }
-      const lsOrd = ordenarPorNombre(ls);
+      const lsOrd = ordenarPorNombre<Lote>(ls);
       const ids = lsOrd.map((l: Lote) => l.id);
       let an: AnalisisSuelo[] = [];
       if (ids.length) {
